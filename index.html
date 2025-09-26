@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DesignMed Prototype</title>
+    <style>
+        /* Base Styles */
+        body {
+            background-color: #f4f7f6;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            color: #333;
+        }
+
+        /* Tablet Frame Styles */
+        .tablet-frame {
+            width: 768px; /* Typical tablet width */
+            height: 1024px; /* Typical tablet height */
+            background-color: white;
+            border: 16px solid #ccc;
+            border-radius: 36px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .tablet-frame::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 8px;
+            background: #2c3e50;
+            border-radius: 0 0 4px 4px;
+            z-index: 10;
+        }
+
+        /* Main App Layout */
+        .app-container {
+            flex-grow: 1;
+            display: grid;
+            grid-template-rows: auto auto auto 1fr auto; /* Added a row for the new banner */
+            overflow: hidden;
+        }
+
+        /* Top Banner (New) */
+        .top-banner {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            background-color: #00796b; /* Teal */
+            color: white;
+            padding: 10px 0;
+            font-size: 14px;
+            border-bottom: 3px solid #004d40;
+        }
+
+        .banner-item {
+            text-align: center;
+            cursor: pointer;
+            padding: 0 5px;
+            transition: opacity 0.2s;
+            color: inherit; /* Ensure links inherit white color */
+            text-decoration: none; /* Remove underline from links */
+            display: block; /* Make the whole area clickable */
+        }
+
+        .banner-item:hover {
+            opacity: 0.8;
+        }
+
+        .banner-icon {
+            font-size: 18px;
+            margin-bottom: 3px;
+        }
+
+        /* Top Section */
+        .top-bar {
+            padding: 15px 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid #eee;
+        }
+
+        .logo-section {
+            display: flex;
+            align-items: center;
+            font-size: 24px;
+            font-weight: 700;
+            color: #00796b; /* Teal */
+        }
+
+        .mascot {
+            font-size: 30px;
+            margin-right: 10px;
+            line-height: 1;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            font-size: 14px;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background-color: #39a9bc; /* Blue */
+            border-radius: 50%;
+            margin-left: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        /* Search Bar */
+        .search-container {
+            padding: 20px 25px;
+        }
+
+        .search-bar {
+            width: 100%;
+            padding: 12px 20px 12px 45px;
+            border: 2px solid #ddd;
+            border-radius: 12px;
+            font-size: 16px;
+            box-sizing: border-box;
+            transition: border-color 0.3s;
+            position: relative;
+            outline: none;
+        }
+
+        .search-bar:focus {
+            border-color: #39a9bc; /* Blue on focus */
+        }
+
+        .stethoscope-icon {
+            position: absolute;
+            left: 35px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #39a9bc;
+            font-size: 20px;
+        }
+
+        .search-dropdown {
+            position: absolute;
+            width: 600px;
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            margin-top: 5px;
+            z-index: 20;
+            display: none; /* Controlled by JS */
+        }
+
+        .search-dropdown.active {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 14px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .dropdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f4f7f6;
+        }
+
+        .result-type {
+            font-weight: 600;
+            color: #00796b;
+            margin-right: 5px;
+        }
+
+        /* Navigation Ribbon */
+        .nav-ribbon {
+            display: flex;
+            padding: 0 25px;
+            gap: 15px;
+            overflow-x: auto;
+            white-space: nowrap;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .nav-tab {
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s, color 0.2s;
+            position: relative;
+            color: inherit; /* Ensure links inherit text color */
+            text-decoration: none; /* Remove underline from links */
+        }
+
+        .nav-tab:hover {
+            background-color: #eee;
+        }
+
+        .nav-tab.active {
+            color: #00796b;
+            border-bottom: 3px solid #00796b;
+            font-weight: 600;
+            background-color: #f0fdfc;
+        }
+
+        @keyframes blinker {
+            50% { opacity: 0; }
+        }
+
+        .new-tag {
+            position: absolute;
+            top: -5px;
+            right: -10px;
+            background-color: #e53935; /* Red */
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            border-radius: 4px;
+            animation: blinker 1s linear infinite;
+        }
+
+        /* Main Content Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 200px; /* Textbook + AI Sidebar */
+            padding: 25px;
+            gap: 20px;
+            overflow-y: auto;
+        }
+
+        /* Textbook Section */
+        .textbook-section {
+            padding-right: 10px; /* For scrollbar space */
+        }
+
+        .textbook-card {
+            background-color: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eee;
+        }
+
+        .textbook-heading {
+            color: #00796b;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 20px;
+            font-weight: 600;
+        }
+
+        .core-text {
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .pyq-link {
+            text-align: center;
+            margin: 20px 0;
+            padding: 10px;
+            background-color: #e3f2fd; /* Light Blue */
+            border-radius: 8px;
+            border: 1px dashed #90caf9;
+            cursor: pointer;
+            color: #1e88e5;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .pyq-link:hover {
+            background-color: #c5e1a5;
+        }
+
+        /* QBank/MCQ Section */
+        .qbank-box {
+            background-color: #fffde7; /* Light Yellow for QBank */
+            border-left: 5px solid #ffb300;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .qbank-stem {
+            font-weight: 600;
+            margin-bottom: 15px;
+            font-size: 15px;
+            color: #333;
+        }
+
+        .option-card {
+            background-color: white;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            border-radius: 8px;
+            border: 1px solid #ddd;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 14px;
+        }
+
+        .option-card:hover:not(.correct):not(.incorrect) {
+            background-color: #f4f7f6;
+        }
+
+        .option-card.correct {
+            background-color: #e8f5e9; /* Light Green */
+            border-color: #4caf50;
+            font-weight: 600;
+        }
+
+        .option-card.incorrect {
+            background-color: #ffebee; /* Light Red */
+            border-color: #f44336;
+            font-weight: 600;
+        }
+
+        .explanation {
+            margin-top: 15px;
+            padding: 10px;
+            background-color: #f0fdfc;
+            border-left: 4px solid #00796b;
+            border-radius: 0 8px 8px 0;
+            font-size: 13px;
+            line-height: 1.4;
+            display: none;
+        }
+
+        /* Right Sidebar - AI Tutor */
+        .ai-tutor-sidebar {
+            position: sticky;
+            top: 25px;
+            height: fit-content;
+            padding: 15px;
+            background-color: #f0fdfc; /* Lighter Teal */
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            border: 1px solid #00796b;
+            text-align: center;
+        }
+
+        .ai-tutor-header {
+            color: #00796b;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .ai-action-button {
+            background-color: #00796b;
+            color: white;
+            border: none;
+            padding: 10px;
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s;
+        }
+
+        .ai-action-button:hover {
+            background-color: #004d40;
+        }
+
+        .floating-mic {
+            background-color: #ffb300;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            margin-top: 10px;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .floating-mic:hover {
+            transform: scale(1.05);
+        }
+
+        /* Pomodoro Timer (New) */
+        .pomodoro-section {
+            background-color: #e8f5e9; /* Light Green */
+            border: 1px solid #4caf50;
+            padding: 10px;
+            border-radius: 12px;
+            margin-top: 15px;
+        }
+
+        .pomodoro-header {
+            color: #4caf50;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .timer-display {
+            font-size: 30px;
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .timer-buttons button {
+            background-color: #4caf50;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin: 0 5px;
+            transition: background-color 0.2s;
+        }
+
+        .timer-buttons button:hover {
+            background-color: #388e3c;
+        }
+
+        /* Notes Section (New) */
+        .notes-section {
+            background-color: #fff8e1; /* Light Yellow */
+            border: 1px solid #ffb300;
+            padding: 10px;
+            border-radius: 12px;
+            margin-top: 15px;
+            margin-bottom: 15px; /* Added to push it up from the bottom of the sticky area */
+        }
+
+        .notes-header {
+            color: #ffb300;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+
+        .notes-textarea {
+            width: 100%;
+            min-height: 100px;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ffb300;
+            box-sizing: border-box;
+            font-size: 14px;
+            resize: vertical;
+            outline: none;
+        }
+
+        /* Clinical Simulator Section */
+        .clinical-simulator {
+            padding: 20px 25px;
+            background-color: #39a9bc; /* Blue */
+            color: white;
+            border-radius: 12px 12px 30px 30px;
+            margin-top: 20px;
+            box-shadow: 0 -4px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .simulator-header {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .simulator-stem {
+            background-color: rgba(255, 255, 255, 0.15);
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 15px;
+        }
+
+        .simulator-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .action-button {
+            background-color: white;
+            color: #39a9bc;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            transition: background-color 0.2s;
+        }
+
+        .action-button:hover {
+            background-color: #e0f7fa;
+        }
+
+        /* Lab Results Popup (New) */
+        .lab-results-popup {
+            position: fixed; /* Changed to fixed to cover the entire viewport */
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            z-index: 50;
+            width: 300px;
+            display: none;
+            border: 2px solid #39a9bc;
+            text-align: left;
+        }
+
+        .lab-results-popup h4 {
+            color: #39a9bc;
+            margin-top: 0;
+            margin-bottom: 15px;
+            font-size: 18px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 5px;
+        }
+
+        .lab-results-popup p {
+            margin: 5px 0;
+            font-size: 14px;
+        }
+
+        .lab-results-popup .warning {
+            color: #e53935;
+            font-weight: 600;
+        }
+
+        .close-btn {
+            float: right;
+            font-size: 20px;
+            cursor: pointer;
+            color: #555;
+        }
+
+        /* Utility/Icons */
+        .icon {
+            font-family: 'Font Awesome 5 Free'; /* Placeholder for real icons */
+            font-weight: 900;
+        }
+
+        /* Progress/Gamification elements (for visual effect) */
+        .progress-bar-container {
+            width: 80%;
+            background-color: #ddd;
+            border-radius: 10px;
+            margin: 10px auto;
+            height: 8px;
+        }
+
+        .progress-bar {
+            width: 40%; /* Example progress */
+            height: 100%;
+            background-color: #ffb300; /* Orange/Gold for XP */
+            border-radius: 10px;
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+
+<div class="tablet-frame">
+    <div class="app-container">
+
+        <div class="top-banner">
+            <a class="banner-item" href="https://kanwar125ankita-collab.github.io/DesignMEDapp/" target="_blank"><i class="fas fa-question-circle banner-icon"></i> QBank</a>
+            <div class="banner-item"><i class="fas fa-images banner-icon"></i> ImageBank</div>
+            <div class="banner-item"><i class="fas fa-book-open banner-icon"></i> Journals</div>
+            <div class="banner-item"><i class="fas fa-fire banner-icon"></i> Streaks: 4</div>
+            <a class="banner-item" href="https://kanwar125ankita-collab.github.io/reels/" target="_blank"><i class="fas fa-arrow-alt-circle-right banner-icon"></i> Scroll & Learn</a>
+        </div>
+        <div class="top-bar">
+            <div class="logo-section">
+                <span class="mascot" aria-label="Owl Mascot wearing a stethoscope">🦉<i class="fas fa-stethoscope" style="font-size: 10px; margin-left: -10px; color: #e53935;"></i></span>
+                DesignMed
+            </div>
+            <div class="user-info">
+                Welcome Dr. Aswathy
+                <div class="avatar">DA</div>
+            </div>
+        </div>
+
+        <div class="search-container">
+            <div style="position: relative;">
+                <i class="fas fa-stethoscope stethoscope-icon"></i>
+                <input type="text" class="search-bar" placeholder="Search across Textbook, QBank, and Guidelines..." onfocus="showDropdown()" onblur="hideDropdown()">
+                <div class="search-dropdown" id="searchDropdown">
+                    <div class="dropdown-item"><span class="result-type">Textbook:</span> Dengue Fever Management</div>
+                    <div class="dropdown-item"><span class="result-type">Clinical Poll:</span> Atypical Dengue Manifestations</div>
+                    <div class="dropdown-item"><span class="result-type">QBank:</span> Single best answer on NS1 Ag</div>
+                    <div class="dropdown-item"><span class="result-type">Latest Guideline:</span> WHO 2024 Dengue Classification</div>
+                    <div class="dropdown-item"><span class="result-type">Further Reading:</span> Antibody-Dependent Enhancement (ADE)</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="nav-ribbon">
+            <div class="nav-tab active">
+                Textbook
+                <span class="new-tag">NEW</span>
+            </div>
+            <a class="nav-tab" href="https://kanwar125ankita-collab.github.io/DesignMEDapp/" target="_blank">QBank</a>
+            <div class="nav-tab">ImageBank</div>
+            <div class="nav-tab">Daily Challenges</div>
+            <div class="nav-tab">Your Notes</div>
+            <div class="nav-tab">Further Reading</div>
+            <div class="nav-tab">Latest Guidelines</div>
+        </div>
+
+        <div class="content-grid">
+            <div class="textbook-section">
+                <h2 style="color: #004d40; margin-top: 0; border-bottom: 2px solid #eee; padding-bottom: 10px;">Dengue Fever</h2>
+
+                <div class="textbook-card">
+                    <h3 class="textbook-heading">1. Epidemiology & Etiology</h3>
+                    <p class="core-text">Dengue is the most common mosquito-borne viral disease globally, caused by the **Dengue virus (DENV)**, a single-stranded RNA virus of the *Flaviviridae* family. There are **four serotypes (DENV-1 to DENV-4)**. Infection with one serotype provides lifelong immunity to that serotype but only temporary, partial immunity to others. Subsequent infection with a different serotype increases the risk of severe dengue (secondary heterologous infection).</p>
+                </div>
+                <div class="pyq-link"><i class="fas fa-search"></i> See 5 Related Previous Year Questions (PYQs) on Serotypes</div>
+
+                <div class="qbank-box" id="qbank1">
+                    <p class="qbank-stem">Q: Which serotype-based scenario carries the highest risk for developing severe dengue?</p>
+                    <div class="option-card" onclick="checkAnswer(1, 'A', 'qbank1')">A. Primary infection with DENV-1.</div>
+                    <div class="option-card" onclick="checkAnswer(1, 'B', 'qbank1')">B. Secondary infection with the same serotype (DENV-1 after DENV-1).</div>
+                    <div class="option-card" onclick="checkAnswer(1, 'C', 'qbank1')">C. Secondary infection with a heterologous serotype (DENV-2 after DENV-1).</div>
+                    <div class="option-card" onclick="checkAnswer(1, 'D', 'qbank1')">D. Co-infection with DENV-1 and DENV-4 simultaneously.</div>
+                    <div class="explanation" id="exp1">
+                        Correct Answer: C. Secondary infection with a heterologous serotype.<br>
+                        Explanation: This scenario leads to **Antibody-Dependent Enhancement (ADE)**, where non-neutralizing antibodies from the first infection bind to the new serotype, enhancing viral uptake into monocytes and macrophages, resulting in higher viral load and increased risk of plasma leakage and shock (Severe Dengue).
+                    </div>
+                </div>
+
+                <div class="textbook-card">
+                    <h3 class="textbook-heading">2. Clinical Features & Phases</h3>
+                    <p class="core-text">Dengue illness is divided into three phases: **Febrile, Critical, and Recovery**.</p>
+                    <ul>
+                        <li>**Febrile Phase (2-7 days):** Abrupt onset of high fever, severe headache, retro-orbital pain, myalgia, arthralgia ("break-bone fever"), rash, and mild hemorrhagic manifestations (e.g., tourniquet test positive).</li>
+                        <li>**Critical Phase (Day 3-7):** Defervescence (fever drops). This is the time to watch for **plasma leakage** leading to shock, pleural effusion, ascites, and hemorrhage. Platelet count often drops rapidly. Warning signs include abdominal pain, persistent vomiting, mucosal bleed, lethargy, and liver enlargement.</li>
+                        <li>**Recovery Phase:** Gradual resorption of leaked fluid. The patient's condition improves, and the platelet count typically begins to rise. A characteristic rash (*Isles of white in a sea of red*) may appear.</li>
+                    </ul>
+                </div>
+                <div class="pyq-link"><i class="fas fa-search"></i> See 3 High-Yield QBank Questions on Warning Signs</div>
+            </div>
+
+            <div class="ai-tutor-sidebar">
+                <div class="floating-mic"><i class="fas fa-microphone"></i></div>
+                <div class="ai-tutor-header" style="margin-top: 15px;">Dr. Design AI</div>
+                <p style="font-size: 13px; color: #555; margin-bottom: 15px;">Your voice-enabled study companion. Ask me anything about this chapter!</p>
+                <button class="ai-action-button"><i class="fas fa-bolt"></i> Summarize Key Takeaways</button>
+                <button class="ai-action-button"><i class="fas fa-question-circle"></i> Clear a Doubt</button>
+                <div class="progress-bar-container"><div class="progress-bar"></div></div>
+                <p style="font-size: 12px; color: #777;">40% Chapter Mastered | +250 XP</p>
+
+                <div class="pomodoro-section">
+                    <div class="pomodoro-header"><i class="fas fa-clock"></i> Pomodoro Timer</div>
+                    <div class="timer-display" id="timerDisplay">25:00</div>
+                    <div class="timer-buttons">
+                        <button onclick="startTimer(25)">Study (25)</button>
+                        <button onclick="startTimer(5)">Short Break (5)</button>
+                        <button onclick="resetTimer()">Reset</button>
+                    </div>
+                </div>
+                <div class="notes-section">
+                    <div class="notes-header"><i class="fas fa-pencil-alt"></i> Your Notes</div>
+                    <textarea class="notes-textarea" placeholder="Type your personal notes about Dengue Fever here..."></textarea>
+                </div>
+                </div>
+        </div>
+
+        <div class="clinical-simulator">
+            <div class="simulator-header">
+                <i class="fas fa-user-md" style="font-size: 24px;"></i> Clinical Simulator: Live Case
+            </div>
+            <div class="simulator-stem">
+                Case Stem: A 25-year-old patient presents to the emergency with a 5-day history of high-grade fever, severe headache, and rash. Suspected Dengue.
+            </div>
+            <div class="simulator-actions">
+                <button class="action-button">Ask for History (e.g., travel, pain)</button>
+                <button class="action-button" id="requestLabsBtn" onclick="showLabResults()">Request Labs (e.g., Platelets, Hb)</button>
+                <button class="action-button">Request Radiology (e.g., CXR/USG)</button>
+                <button class="action-button">Perform Dermatology Exam</button>
+                <button class="action-button" style="background-color: #ffb300; color: white;">Arrive at Treatment Plan</button>
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<div class="lab-results-popup" id="labResultsPopup">
+    <span class="close-btn" onclick="hideLabResults()">&times;</span>
+    <h4>🔬 Lab Results (Day 5 of Fever)</h4>
+    <p>Hemoglobin (Hb): 14.5 g/dL (Normal: 12-16)</p>
+    <p>Hematocrit (Hct): <span class="warning">48%</span> (Normal: 36-47) - **Hemoconcentration!**</p>
+    <p>White Blood Cells (WBC): 3,200/mm³ (Normal: 4,500-11,000)</p>
+    <p>Platelets: <span class="warning">75,000/mm³</span> (Normal: 150,000-450,000) - **Thrombocytopenia**</p>
+    <p>NS1 Antigen: <span class="warning">Positive</span></p>
+    <p>AST/ALT: 120/105 U/L (Mild Transaminitis)</p>
+</div>
+<script>
+    // JavaScript for interactivity
+
+    // Search Dropdown
+    function showDropdown() {
+        document.getElementById('searchDropdown').classList.add('active');
+    }
+
+    // A small delay is added to allow for the click on the dropdown items before hiding it.
+    function hideDropdown() {
+        setTimeout(() => {
+            document.getElementById('searchDropdown').classList.remove('active');
+        }, 200);
+    }
+
+    // MCQ Logic
+    const qBankAnswers = {
+        1: 'C'
+        // Add more questions/answers as needed
+    };
+
+    function checkAnswer(qNum, selectedOption, qbankId) {
+        const correct = qBankAnswers[qNum];
+        const qbankElement = document.getElementById(qbankId);
+        const options = qbankElement.querySelectorAll('.option-card');
+        const explanation = document.getElementById('exp' + qNum);
+
+        // Prevent multiple clicks
+        if (qbankElement.classList.contains('answered')) {
+            return;
+        }
+        qbankElement.classList.add('answered');
+
+        options.forEach(option => {
+            const optionLetter = option.textContent.charAt(0);
+            
+            // Mark the correct answer
+            if (optionLetter === correct) {
+                option.classList.add('correct');
+            }
+
+            // Mark the selected incorrect answer
+            if (optionLetter === selectedOption && selectedOption !== correct) {
+                option.classList.add('incorrect');
+            }
+
+            // Disable all options
+            option.onclick = null;
+        });
+
+        // Show the explanation
+        explanation.style.display = 'block';
+    }
+
+    // Pomodoro Timer Logic
+    let timerInterval;
+    let timeRemaining;
+    const timerDisplay = document.getElementById('timerDisplay');
+
+    function updateTimerDisplay() {
+        const minutes = Math.floor(timeRemaining / 60);
+        const seconds = timeRemaining % 60;
+        timerDisplay.textContent = `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+    }
+
+    function startTimer(minutes) {
+        // Clear any existing interval
+        if (timerInterval) {
+            clearInterval(timerInterval);
+        }
+        
+        timeRemaining = minutes * 60;
+        updateTimerDisplay();
+
+        timerInterval = setInterval(() => {
+            if (timeRemaining > 0) {
+                timeRemaining--;
+                updateTimerDisplay();
+            } else {
+                clearInterval(timerInterval);
+                alert(`${minutes === 25 ? 'Study' : 'Break'} Time is over!`);
+                // Optional: Play a sound or change background color
+            }
+        }, 1000);
+    }
+
+    function resetTimer() {
+        clearInterval(timerInterval);
+        timeRemaining = 25 * 60;
+        updateTimerDisplay();
+    }
+
+    // Initialize timer to 25:00 on load
+    resetTimer();
+
+    // Lab Results Popup Logic
+    const labResultsPopup = document.getElementById('labResultsPopup');
+
+    function showLabResults() {
+        // Prevent the button from changing the display grid when active
+        labResultsPopup.style.display = 'block';
+    }
+
+    function hideLabResults() {
+        labResultsPopup.style.display = 'none';
+    }
+</script>
+
+</body>
+</html>
